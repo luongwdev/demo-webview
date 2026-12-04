@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Card, Field, SectionLabel, text } from '../components/ui';
+import { Card, Field, SectionLabel, Segmented, text } from '../components/ui';
 import { colors, fonts } from '../theme';
 import { AppConfig } from '../types';
 
@@ -39,8 +39,22 @@ export default function ConfigScreen({ config, onChange, onBack }: Props) {
         <Field label="returnPackage VNeID (Android, không bắt buộc)" value={config.vneidReturnPackage} onChangeText={(v) => onChange('vneidReturnPackage', v)} />
         <Field label="serviceName gói đã chọn (gói CTS doanh nghiệp / cá nhân thuộc DN)" value={config.appServiceName ?? ''} onChangeText={(v) => onChange('appServiceName', v)} />
         <Text style={styles.hint}>Giống màn danh sách gói native: chọn gói cá nhân thì app chạy luồng cũ, gói doanh nghiệp thì mở webview với serviceName này.</Text>
+        <Text style={styles.label}>Khi chọn gói</Text>
+        <Segmented
+          options={[
+            { value: 'resume', label: 'Gửi lại sessionId' },
+            { value: 'new', label: 'Luôn đăng ký mới' },
+          ]}
+          value={config.appResumeOrder ? 'resume' : 'new'}
+          onChange={(v) => onChange('appResumeOrder', v === 'resume')}
+        />
+        <Text style={styles.hint}>
+          {config.appResumeOrder
+            ? 'Gửi lại sessionId đang lưu (cùng gói): webview mở lại đúng bước đang làm.'
+            : 'Không gửi sessionId: mỗi lần chọn gói đều tạo đơn mới.'}
+        </Text>
         <Field label="sessionId đơn dở (tự lưu từ easy-ca:order-created)" value={config.appSessionId} onChangeText={(v) => onChange('appSessionId', v)} />
-        <Text style={styles.hint}>Có sessionId thì S5 mở lại đúng đơn đó. Xoá trống để đăng ký đơn mới.</Text>
+        <Text style={styles.hint}>Có sessionId và đang bật gửi lại thì S5 mở lại đúng đơn đó. Xoá trống để đăng ký đơn mới.</Text>
       </Card>
 
       <SectionLabel>SSA (xem chứng thư)</SectionLabel>
@@ -75,5 +89,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingTop: 56, gap: 12 },
   back: { fontFamily: fonts.semibold, fontSize: 15, color: colors.primary },
+  label: { fontFamily: fonts.semibold, fontSize: 13, color: colors.text },
   hint: { fontFamily: fonts.regular, fontSize: 12, color: colors.warn, lineHeight: 17 },
 });

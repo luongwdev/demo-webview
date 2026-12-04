@@ -59,6 +59,7 @@ export interface AppConfig {
   appSessionId: string;
   appSessionServiceName: string;
   appServiceName: string;
+  appResumeOrder: boolean;
 }
 
 export interface LogEntry {

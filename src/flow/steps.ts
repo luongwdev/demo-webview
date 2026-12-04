@@ -357,9 +357,17 @@ export const appWebviewCodeStep: StepDef = {
   title: 'Xin mã mở webview mới',
   kind: 'auto',
   description:
-    'Không có nút "Tiếp tục đơn": đã lưu sessionId của đúng gói đang chọn thì POST webview-code?sessionId= (mở lại đúng bước), gói khác hoặc chưa có thì ?serviceName= tạo đơn mới; 4122 thì xoá sessionId, tạo đơn mới',
+    'Không có nút "Tiếp tục đơn": bật gửi lại sessionId và đã lưu sessionId của đúng gói đang chọn thì POST webview-code?sessionId= (mở lại đúng bước); tắt, gói khác hoặc chưa có thì ?serviceName= tạo đơn mới; 4122 thì xoá sessionId, tạo đơn mới',
   async run(ctx, io, env) {
     const config = env.getConfig();
+    if (!config.appResumeOrder) {
+      io.log(`Cấu hình không gửi lại sessionId: luôn tạo đơn mới với gói ${config.appServiceName}`, null, 'info');
+      const fresh = await requestAppWebview(io, env, ctx.appToken, undefined);
+      return {
+        patch: { appToken: fresh.token, webviewCode: fresh.code, webviewUrl: fresh.webviewUrl },
+        note: `Đăng ký mới (không gửi sessionId) · mã sống ${fresh.expiresIn}s, dùng 1 lần`,
+      };
+    }
     const stored = config.appSessionId.trim();
     const storedService = (config.appSessionServiceName ?? '').trim();
     const samePackage = !storedService || storedService === config.appServiceName.trim();

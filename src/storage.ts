@@ -30,6 +30,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   appSessionId: '',
   appSessionServiceName: '',
   appServiceName: '',
+  appResumeOrder: true,
 };
 
 async function readJson<T>(key: string): Promise<T | null> {

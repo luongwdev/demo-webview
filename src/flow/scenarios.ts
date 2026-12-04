@@ -103,7 +103,7 @@ export const SCENARIOS: ScenarioDef[] = [
   {
     id: 'S5',
     name: 'Đăng ký CTS · webview mới',
-    when: 'Webview mới cho gói CTS cá nhân thuộc DN và doanh nghiệp (nhập serviceName gói trong Cấu hình). Bắt buộc thanh toán. Không có nút "Tiếp tục đơn": chạy lại đúng gói của đơn đang lưu thì webview mở lại ở bước đang làm (chờ NĐDPL, thanh toán…), gói khác thì tạo đơn mới. Gửi link NĐDPL xong webview hiện popup rồi tự đóng (cancel, giữ sessionId). Token hết hạn thì tự xin mã và mở lại.',
+    when: 'Webview mới cho gói CTS cá nhân thuộc DN và doanh nghiệp (nhập serviceName gói trong Cấu hình). Bắt buộc thanh toán. Không có nút "Tiếp tục đơn": bật "gửi lại sessionId" và chạy lại đúng gói của đơn đang lưu thì webview mở lại ở bước đang làm (chờ NĐDPL, thanh toán…); tắt hoặc gói khác thì luôn tạo đơn mới. Gửi link NĐDPL xong webview hiện popup rồi tự đóng (cancel, giữ sessionId). Token hết hạn thì tự xin mã và mở lại.',
     group: 'register',
     webview: 'new',
     tags: ['webview mới', 'ĐKKD', 'NĐDPL'],
@@ -113,7 +113,7 @@ export const SCENARIOS: ScenarioDef[] = [
         ? 'Chưa nhập Base URL'
         : !config.appUsername.trim() || !config.appPassword
           ? 'Chưa nhập tài khoản app'
-          : !config.appSessionId.trim() && !(config.appServiceName ?? '').trim()
+          : !(config.appServiceName ?? '').trim() && (!config.appResumeOrder || !config.appSessionId.trim())
             ? 'Chưa nhập gói'
             : null,
     initialFields: (config, prefill) => ({ ...configFields(config), ...prefill, sessionId: '' }),
